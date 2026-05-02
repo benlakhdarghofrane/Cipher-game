@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Cipher++ — Accueil</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+</head>
+<body class="home-body">
+
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-title">JEE Cipher++</span>
+    </div>
+    <div class="nav-info">
+        <span class="nav-player"><span th:text="${player.username}"></span></span>
+        <span class="nav-score"><span th:text="${player.totalScore}"></span> pts</span>
+        <form th:action="@{/auth/logout}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-logout">Deconnecter</button>
+        </form>
+    </div>
+</nav>
+
+<main class="home-main">
+
+    <div th:if="${error}" class="alert alert-error" style="max-width:800px;margin:1rem auto">
+        <span th:text="${error}"></span>
+    </div>
+    <div th:if="${info}" class="alert alert-info" style="max-width:800px;margin:1rem auto">
+        <span th:text="${info}"></span>
+    </div>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <h2 class="hero-title">Bienvenue, <span class="hero-name" th:text="${player.username}"></span></h2>
+            <p class="hero-subtitle">Decouvrez les codes secrets. Chaque tentative compte.</p>
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${player.gamesPlayed}">0</div>
+                    <div class="stat-label">Parties jouees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${player.gamesWon}">0</div>
+                    <div class="stat-label">Victoires</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${player.totalScore}">0</div>
+                    <div class="stat-label">Score total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${player.maxLevelUnlocked}">1</div>
+                    <div class="stat-label">Niveau max</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section th:if="${hasSavedGame}" class="saved-game-section">
+        <div class="saved-game-card">
+            <div class="saved-badge">PARTIE EN COURS</div>
+            <h3>Vous avez une partie non terminee !</h3>
+            <p>Niveau : <strong th:text="${levelNames[savedGame.level]}">?</strong>
+               -- Tentatives : <strong th:text="${savedGame.attemptsUsed}">0</strong>/<strong th:text="${savedGame.maxAttempts}">0</strong>
+            </p>
+            <a th:href="@{/game/resume}" class="btn btn-accent">Reprendre la partie</a>
+        </div>
+    </section>
+
+    <section class="levels-section">
+        <h2 class="section-title">Choisir un niveau</h2>
+        <div class="levels-grid">
+
+            <div class="level-card level-1">
+                <div class="level-image">
+                    <img th:src="@{/resources/images/level1.svg}" alt="Niveau 1">
+                </div>
+                <div class="level-badge">NIVEAU 1</div>
+                <h3 class="level-title">Debutant</h3>
+                <div class="level-details">
+                    <p>Code de <strong>4 symboles</strong></p>
+                    <p><strong>4 symboles</strong> disponibles</p>
+                    <p><strong>10 tentatives</strong> maximum</p>
+                </div>
+                <form th:action="@{/game/new}" method="post">
+                    <input type="hidden" name="level" value="1">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-level">Demarrer</button>
+                </form>
+            </div>
+
+            <div class="level-card level-2" th:classappend="${player.maxLevelUnlocked < 2} ? 'locked' : ''">
+                <div class="level-image">
+                    <img th:src="@{/resources/images/level2.svg}" alt="Niveau 2">
+                </div>
+                <div th:if="${player.maxLevelUnlocked < 2}" class="lock-overlay">
+                    <span class="lock-icon">Verrouille</span>
+                    <p>Terminez le niveau 1</p>
+                </div>
+                <div class="level-badge">NIVEAU 2</div>
+                <h3 class="level-title">Intermediaire</h3>
+                <div class="level-details">
+                    <p>Code de <strong>4 symboles</strong></p>
+                    <p><strong>5 symboles</strong> disponibles</p>
+                    <p><strong>8 tentatives</strong> maximum</p>
+                </div>
+                <form th:action="@{/game/new}" method="post">
+                    <input type="hidden" name="level" value="2">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-level"
+                            th:disabled="${player.maxLevelUnlocked < 2}"
+                            th:text="${player.maxLevelUnlocked >= 2} ? 'Demarrer' : 'Verrouille'">
+                    </button>
+                </form>
+            </div>
+
+            <div class="level-card level-3" th:classappend="${player.maxLevelUnlocked < 3} ? 'locked' : ''">
+                <div class="level-image">
+                    <img th:src="@{/resources/images/level3.svg}" alt="Niveau 3">
+                </div>
+                <div th:if="${player.maxLevelUnlocked < 3}" class="lock-overlay">
+                    <span class="lock-icon">Verrouille</span>
+                    <p>Terminez le niveau 2</p>
+                </div>
+                <div class="level-badge elite">NIVEAU 3 — EXPERT</div>
+                <h3 class="level-title">Expert</h3>
+                <div class="level-details">
+                    <p>Code de <strong>5 symboles</strong></p>
+                    <p><strong>6 symboles</strong> disponibles</p>
+                    <p><strong>7 tentatives</strong> maximum</p>
+                </div>
+                <form th:action="@{/game/new}" method="post">
+                    <input type="hidden" name="level" value="3">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-level btn-elite"
+                            th:disabled="${player.maxLevelUnlocked < 3}"
+                            th:text="${player.maxLevelUnlocked >= 3} ? 'Demarrer' : 'Verrouille'">
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="leaderboard-section">
+        <h2 class="section-title">Classement</h2>
+        <div class="leaderboard-table">
+            <div class="lb-header">
+                <span>Rang</span><span>Joueur</span>
+                <span>Score</span><span>Victoires</span><span>Niveau</span>
+            </div>
+            <div th:each="p, s : ${leaderboard}" class="lb-row"
+                 th:classappend="${p.username == player.username} ? 'lb-me' : ''">
+                <span class="lb-rank" th:text="${s.count}"></span>
+                <span class="lb-name" th:text="${p.username}"></span>
+                <span class="lb-score" th:text="${p.totalScore} + ' pts'"></span>
+                <span class="lb-wins" th:text="${p.gamesWon}"></span>
+                <span class="lb-level" th:text="'Nv.' + ${p.maxLevelUnlocked}"></span>
+            </div>
+            <div th:if="${#lists.isEmpty(leaderboard)}" class="lb-empty">
+                Aucun score pour l'instant.
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160" width="300" height="160">
+  <defs>
+    <radialGradient id="bg2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#130d2a"/>
+      <stop offset="100%" stop-color="#0a0e1a"/>
+    </radialGradient>
+    <radialGradient id="nebGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0.1"/>
+    </radialGradient>
+    <radialGradient id="planetGrad2" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="160" fill="url(#bg2)" rx="10"/>
+  <!-- Nebula cloud -->
+  <ellipse cx="150" cy="80" rx="140" ry="70" fill="url(#nebGrad)"/>
+  <!-- Stars -->
+  <circle cx="25" cy="20" r="1" fill="white" opacity="0.9"/>
+  <circle cx="80" cy="45" r="0.8" fill="#c4b5fd" opacity="0.8"/>
+  <circle cx="120" cy="15" r="1.2" fill="white" opacity="0.7"/>
+  <circle cx="260" cy="25" r="1" fill="white" opacity="0.9"/>
+  <circle cx="285" cy="70" r="0.8" fill="#c4b5fd" opacity="0.6"/>
+  <circle cx="275" cy="140" r="1" fill="white" opacity="0.5"/>
+  <circle cx="35" cy="130" r="0.8" fill="white" opacity="0.7"/>
+  <!-- Galaxy swirl -->
+  <ellipse cx="220" cy="75" rx="50" ry="50" fill="url(#planetGrad2)" opacity="0.9"/>
+  <ellipse cx="220" cy="75" rx="72" ry="18" fill="none" stroke="#c4b5fd" stroke-width="2" opacity="0.4"/>
+  <ellipse cx="220" cy="75" rx="62" ry="12" fill="none" stroke="#7c3aed" stroke-width="1.5" opacity="0.3"/>
+  <!-- Space station -->
+  <g transform="translate(75, 75)">
+    <!-- Corps central -->
+    <rect x="-12" y="-12" width="24" height="24" rx="4" fill="#e2e8f0"/>
+    <!-- Panneaux solaires gauche -->
+    <rect x="-42" y="-5" width="25" height="10" rx="2" fill="#1d4ed8" opacity="0.9"/>
+    <rect x="-40" y="-7" width="3" height="2" rx="1" fill="#60a5fa"/>
+    <rect x="-34" y="-7" width="3" height="2" rx="1" fill="#60a5fa"/>
+    <rect x="-28" y="-7" width="3" height="2" rx="1" fill="#60a5fa"/>
+    <!-- Panneaux solaires droite -->
+    <rect x="17" y="-5" width="25" height="10" rx="2" fill="#1d4ed8" opacity="0.9"/>
+    <rect x="19" y="-7" width="3" height="2" rx="1" fill="#60a5fa"/>
+    <rect x="25" y="-7" width="3" height="2" rx="1" fill="#60a5fa"/>
+    <rect x="31" y="-7" width="3" height="2" rx="1" fill="#60a5fa"/>
+    <!-- Antenne -->
+    <line x1="0" y1="-12" x2="0" y2="-22" stroke="#06b6d4" stroke-width="1.5"/>
+    <circle cx="0" cy="-23" r="3" fill="#06b6d4" opacity="0.9"/>
+    <!-- Hublot -->
+    <circle cx="0" cy="0" r="6" fill="#0891b2" opacity="0.8"/>
+    <circle cx="0" cy="0" r="3" fill="#67e8f9" opacity="0.6"/>
+  </g>
+  <!-- Label -->
+  <text x="15" y="148" font-family="sans-serif" font-size="10" fill="#94a3b8">🪐 EXPLORATEUR GALACTIQUE</text>
+  <!-- Signal dots -->
+  <circle cx="15" cy="120" r="4" fill="#22c55e" opacity="0.8"/>
+  <circle cx="27" cy="120" r="4" fill="#22c55e" opacity="0.8"/>
+  <circle cx="39" cy="120" r="4" fill="#eab308" opacity="0.8"/>
+  <circle cx="51" cy="120" r="4" fill="#4b5563" opacity="0.8"/>
+</svg>

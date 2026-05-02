@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Cipher++ — Jeu</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+</head>
+<body class="game-body">
+
+<div class="stars"></div>
+<div class="stars2"></div>
+
+<!-- Données pour le JS -->
+<div id="gameData"
+     th:data-game-id="${game.id}"
+     th:data-code-size="${codeSize}"
+     th:data-status="${game.status}"
+     th:data-csrf-param="${_csrf.parameterName}"
+     th:data-csrf-token="${_csrf.token}"
+     style="display:none"></div>
+
+<!-- Symboles passés en JSON pur -->
+<script th:inline="javascript">
+    const SYMBOL_KEYS  = /*[[${symbolKeys}]]*/ [];
+    const SYMBOL_NAMES = /*[[${symbolName}]]*/ {};
+</script>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        
+        <span class="nav-title">JEE Cipher++</span>
+    </div>
+    <div class="nav-info">
+        <span class="nav-player"><span th:text="${player.username}"></span></span>
+        <span class="nav-score"><span id="playerScore" th:text="${player.totalScore}"></span> pts</span>
+        <form th:action="@{'/game/abandon/' + ${game.id}}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-logout"
+                    onclick="return confirm('Sauvegarder et quitter la mission ?')">
+                💾 Sauvegarder &amp; Quitter
+            </button>
+        </form>
+    </div>
+</nav>
+
+<main class="game-main">
+    <div class="game-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="game-sidebar">
+            <div class="sidebar-card mission-card">
+                <h3>📡 Mission</h3>
+                <p><strong th:text="${levelName}"></strong></p>
+                <div class="attempts-bar">
+                    <span>Tentatives :</span>
+                    <div class="bar-container">
+                        <div class="bar-fill"
+                             th:style="'width:' + (${game.attemptsUsed} * 100 / ${game.maxAttempts}) + '%'"
+                             th:classappend="${(game.attemptsUsed * 100 / game.maxAttempts) > 70} ? 'bar-danger' : ''">
+                        </div>
+                    </div>
+                    <span id="attemptsUsed" th:text="${game.attemptsUsed}">0</span>/<span th:text="${game.maxAttempts}"></span>
+                </div>
+            </div>
+
+            <div class="sidebar-card legend-card">
+                <h3>📻 Signaux</h3>
+                <div class="legend-item">
+                    <span class="signal green-signal"></span>
+                    <span><strong>Vert</strong> = Bon symbole, bonne position</span>
+                </div>
+                <div class="legend-item">
+                    <span class="signal yellow-signal"></span>
+                    <span><strong>Jaune</strong> = Bon symbole, mauvaise position</span>
+                </div>
+                <div class="legend-item">
+                    <span class="signal grey-signal"></span>
+                    <span><strong>Gris</strong> = Absent du code</span>
+                </div>
+            </div>
+
+            <div class="sidebar-card symbols-card">
+                <h3>🎴 Symboles disponibles</h3>
+                <div class="symbols-legend">
+                    <div th:each="key : ${symbolKeys}" class="sym-legend-item">
+                        <span class="sym-emoji" th:utext="${symbolEmoji[key]}"></span>
+                        <span class="sym-name" th:text="${symbolName[key]}"></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- JEU -->
+        <section class="game-center">
+            <h2 class="game-title">
+                🔐 Déchiffrez le Code Secret
+                <span class="level-badge-small" th:text="'Niveau ' + ${game.level}"></span>
+            </h2>
+
+            <!-- Zone de tentative (IN_PROGRESS) -->
+            <div id="attemptZone" th:if="${game.status == 'IN_PROGRESS'}" class="attempt-zone">
+                <p class="builder-hint">Cliquez sur les symboles pour construire votre code :</p>
+
+                <div class="code-slots" id="codeSlots">
+                    <!-- Generé par JS -->
+                </div>
+                <p class="slot-hint">Cliquez sur un slot pour le vider</p>
+
+                <!-- Palette générée par JS -->
+                <div class="symbol-palette" id="symbolPalette"></div>
+
+                <div class="submit-zone">
+                    <button id="submitBtn" class="btn btn-primary btn-submit"
+                            onclick="submitAttempt()" disabled>
+                        📡 Envoyer le Signal
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearCode()">
+                        🗑️ Effacer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Résultat final (WON / LOST) -->
+            <div th:unless="${game.status == 'IN_PROGRESS'}" class="result-zone">
+                <div th:if="${game.status == 'WON'}" class="result-win">
+                    <div class="result-icon">🎉</div>
+                    <h2>Mission Accomplie !</h2>
+                    <p>Code déchiffré en <strong th:text="${game.attemptsUsed}"></strong> tentative(s) !</p>
+                    <p>Score gagné : <strong th:text="${game.currentScore}"></strong> pts</p>
+                </div>
+                <div th:if="${game.status == 'LOST'}" class="result-lose">
+                    <div class="result-icon">💀</div>
+                    <h2>Mission Échouée</h2>
+                    <p>Plus de tentatives. Le code était :</p>
+                    <div class="secret-code-display">
+                        <span th:each="e : ${secretEmojis}" class="secret-sym" th:utext="${e}"></span>
+                    </div>
+                </div>
+                <a th:href="@{/home}" class="btn btn-primary" style="margin-top:1.5rem">
+                    🏠 Retour à la Base
+                </a>
+            </div>
+
+            <!-- Historique -->
+            <div class="history-zone">
+                <h3>📜 Historique des tentatives</h3>
+                <div id="historyList" class="history-list">
+                    <div th:each="entry : ${history}" class="history-entry">
+                        <span class="attempt-number" th:text="'#' + ${entry.attemptNumber}"></span>
+                        <div class="attempt-symbols">
+                            <span th:each="e : ${entry.attemptEmojis}" class="h-symbol" th:utext="${e}"></span>
+                        </div>
+                        <div class="signals-row">
+                            <span th:each="i : ${#numbers.sequence(1, entry.correctPosition)}"
+                                  class="signal green-signal"></span>
+                            <span th:each="i : ${#numbers.sequence(1, entry.wrongPosition)}"
+                                  class="signal yellow-signal"></span>
+                        </div>
+                        <span class="signals-text"
+                              th:text="${entry.correctPosition} + '🟢 ' + ${entry.wrongPosition} + '🟡'"></span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(history)}" class="history-empty">
+                        Aucune tentative pour l'instant. Envoyez votre premier signal !
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+</main>
+
+<!-- OVERLAY fin de partie -->
+<div id="overlay" class="game-overlay hidden">
+    <div class="overlay-card" id="overlayCard">
+        <div id="overlayIcon" class="overlay-icon"></div>
+        <h2 id="overlayTitle"></h2>
+        <p id="overlayMessage"></p>
+        <div id="overlaySecret" class="overlay-secret hidden"></div>
+        <a href="/home" class="btn btn-primary" style="margin-top:1.5rem">
+            🏠 Retour à la Base Spatiale
+        </a>
+    </div>
+</div>
+
+<script th:src="@{/resources/js/game.js}"></script>
+</body>
+</html>

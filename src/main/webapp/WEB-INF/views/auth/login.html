@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Cipher++ — Connexion</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+</head>
+<body class="auth-body">
+
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <h1 class="logo-title">JEE Cipher++</h1>
+            <p class="logo-sub">Connectez-vous pour jouer</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error">
+            <span th:text="${error}"></span>
+        </div>
+        <div th:if="${logout}" class="alert alert-success">
+            <span th:text="${logout}"></span>
+        </div>
+        <div th:if="${success}" class="alert alert-success">
+            <span th:text="${success}"></span>
+        </div>
+
+        <form th:action="@{/auth/login}" method="post" class="auth-form">
+            <div class="form-group">
+                <label for="username">Identifiant</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Votre username..." required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Mot de passe..." required autocomplete="current-password">
+            </div>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Pas encore de compte ? <a th:href="@{/auth/register}">Creer un compte</a></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

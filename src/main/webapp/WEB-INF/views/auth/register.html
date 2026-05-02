@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Cipher++ — Inscription</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+</head>
+<body class="auth-body">
+
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <h1 class="logo-title">JEE Cipher++</h1>
+            <p class="logo-sub">Creer votre compte</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error">
+            <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/auth/register}" method="post" class="auth-form">
+            <div class="form-group">
+                <label for="username">Identifiant</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Min. 3 caracteres..." required
+                       minlength="3" maxlength="50" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Min. 4 caracteres..." required
+                       minlength="4" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirmer le mot de passe</label>
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                       placeholder="Repetez le mot de passe..." required
+                       autocomplete="new-password">
+            </div>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-primary btn-full">Creer mon compte</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Deja inscrit ? <a th:href="@{/auth/login}">Se connecter</a></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
